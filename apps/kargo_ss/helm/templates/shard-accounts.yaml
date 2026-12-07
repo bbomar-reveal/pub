@@ -47,32 +47,4 @@ subjects:
   name: kargo-controller-{{ $shard }}
   namespace: kargo
 {{- end }}
-
----
-apiVersion: external-secrets.io/v1alpha1
-kind: PushSecret
-metadata:
-  name: kargo-controller-{{ $shard }}-token
-  namespace: kargo
-spec:
-  deletionPolicy: Delete
-  refreshInterval: 1h
-  secretStoreRefs:
-    - name: kargo-secret-store
-      kind: SecretStore
-  selector:
-    secret:
-      name: kargo-controller-{{ $shard }}-token
-  data:
-    - match:
-        secretKey: token
-        remoteRef:
-          remoteKey: kargo/shards/{{ $shard }}/token
-          property: token
-    - match:
-        secretKey: ca.crt
-        remoteRef:
-          remoteKey: kargo/shards/{{ $shard }}/token
-          property: ca
-
 {{- end }}
