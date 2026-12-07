@@ -10,7 +10,7 @@ spec:
     - clusters:
         selector:
           matchExpressions:
-            - { key: cluster, operator: In, values: [dev, uat, prod] }
+            - { key: env, operator: In, values: [dev, uat, prod] }
   template:
     metadata:
       name: kargo-controlleronly
