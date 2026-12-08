@@ -28,7 +28,7 @@ kargo:
       name: kargo-api-secrets
     oidc:
       enabled: true
-      issuerURL: https://auth.reveal-global.com/realms/reveal
+      issuerURL: https://auth.revealglobal.cloud/realms/reveal
       clientID: kargo-sharesvcs\
       dex:
         enabled: false
