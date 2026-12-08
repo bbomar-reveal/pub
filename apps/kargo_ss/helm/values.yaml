@@ -38,3 +38,4 @@ kargo:
         claims:
           groups:
           - Department-Infrastructure
+          - Department-Dev
