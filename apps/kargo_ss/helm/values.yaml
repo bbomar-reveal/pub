@@ -26,3 +26,9 @@ kargo:
         selfSignedCert: false
     secret:
       name: kargo-api-secrets
+    oidc:
+      enabled: true
+      issuerURL: https://auth.reveal-global.com/realms/reveal
+      clientID: kargo-sharesvcs\
+      dex:
+        enabled: false
