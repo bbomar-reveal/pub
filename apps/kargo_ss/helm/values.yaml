@@ -32,3 +32,9 @@ kargo:
       clientID: kargo-sharesvcs
       dex:
         enabled: false
+      additionalScopes:
+      - groups
+      admins:
+        claims:
+          groups:
+          - Department-Infrastructure
