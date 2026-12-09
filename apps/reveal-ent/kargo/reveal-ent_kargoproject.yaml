@@ -1,0 +1,161 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: reveal-release
+  labels:
+    kargo.akuity.io/project: "true"
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Project
+metadata:
+  name: reveal-release
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: ProjectConfig
+metadata:
+  name: reveal-release
+  namespace: reveal-release
+spec:
+  promotionPolicies:
+  - stageSelector:
+      matchLabels:
+        cluster: dev
+    autoPromotionEnabled: false
+  - stageSelector:
+      matchLabels:
+        cluster: uat
+    autoPromotionEnabled: false
+#  - stageSelector:
+#      matchLabels:
+#        cluster: prod
+#    autoPromotionEnabled: true
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Warehouse
+metadata:
+  name: reveal-release
+  namespace: reveal-release
+spec:
+  subscriptions:
+    - chart:
+        repoURL: https://kubernetes-sigs.github.io/headlamp/
+        name: headlamp
+        #semverConstraint: ">=0.30.0" 
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: PromotionTask
+metadata:
+  name: promote-chart
+  namespace: reveal-release
+spec:
+  vars:
+    - name: gitRepo
+      value: https://github.com/PureDiscovery/reveal-release.git
+    - name: app
+      value: reveal-release
+    - name: chartRepo
+      value: https://kubernetes-sigs.github.io/headlamp/
+    - name: argoApp      # no default, each stage sets it
+  steps:
+    - uses: git-clone
+      config:
+        repoURL: ${{ vars.gitRepo }}
+        checkout:
+          - branch: main
+            path: ./out
+    - uses: helm-update-chart
+      config:
+        path: ./out/apps/${{ vars.app }}/helm/stages/${{ ctx.stage }}
+        charts:
+          - repository: ${{ vars.chartRepo }}
+            name: ${{ vars.app }}
+            version: ${{ chartFrom(vars.chartRepo, vars.app).Version }}
+    - uses: git-commit
+      as: commit
+      config:
+        path: ./out
+        message: ${{ vars.app }} ${{ ctx.stage }} → ${{ chartFrom(vars.chartRepo, vars.app).Version }}
+    - uses: git-push
+      as: push
+      config:
+        path: ./out
+    - uses: argocd-update
+      config:
+        apps:
+          - name: ${{ vars.argoApp }}
+            sources:
+              - repoURL: ${{ vars.gitRepo }}
+                desiredRevision: ${{ task.outputs.push.commit }}
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: dev
+  namespace: reveal-release
+  labels:
+    cluster: dev
+spec:
+  shard: dev
+  requestedFreight:
+    - origin:
+        kind: Warehouse
+        name: reveal-release
+      sources:
+        direct: true
+  promotionTemplate:
+    spec:
+      steps:
+        - task:
+            name: promote-chart
+          vars:
+            - name: argoApp
+              value: reveal-release
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: uat
+  namespace: reveal-release
+  labels:
+    cluster: uat
+spec:
+  shard: uat
+  requestedFreight:
+    - origin:
+        kind: Warehouse
+        name: reveal-release
+      sources:
+        stages: [dev]
+  promotionTemplate:
+    spec:
+      steps:
+        - task:
+            name: promote-chart
+          vars:
+            - name: argoApp
+              value: reveal-release
+#---
+#apiVersion: kargo.akuity.io/v1alpha1
+#kind: Stage
+#metadata:
+#  name: prod
+#  namespace: headlamp
+#  labels:
+#    cluster: prod
+#spec:
+#  shard: prod
+#  requestedFreight:
+#    - origin:
+#        kind: Warehouse
+#        name: headlamp
+#      sources:
+#        stages: [uat]
+#  promotionTemplate:
+#    spec:
+#      steps:
+#        - task:
+#            name: promote-chart
+#          vars:
+#            - name: argoApp
+#              value: headlamp      
