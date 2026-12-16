@@ -37,3 +37,14 @@ kargo:
         claims:
           email:
             - bob@local
+    volumes:
+      - name: mac-ca
+        configMap:
+          name: mac-ca
+    volumeMounts:
+      - name: mac-ca
+        mountPath: /etc/ssl/mac-ca
+        readOnly: true
+    env:
+      - name: SSL_CERT_DIR
+        value: /etc/ssl/certs:/etc/ssl/mac-ca
