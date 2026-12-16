@@ -20,7 +20,7 @@ spec:
           - path: apps/heimdall
           - path: apps/kargo
           - path: apps/gatus
-          - path: apps/kubeshark
+          #- path: apps/kubeshark
           - path: apps/argo-rollouts
   template:
     metadata:
