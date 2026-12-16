@@ -9,9 +9,9 @@ spec:
     server: https://kubernetes.default.svc
     namespace: kargo
   source:
-    repoURL: https://github.com/bbomar-reveal/pub.git
-    targetRevision: main
-    path: apps/kargo_ss/helm
+    repoURL: http://helm-ops.reveal11.cloud/
+    chart: kargo-stack
+    targetRevision: 1.0.4
     helm:
       releaseName: kargo
       valueFiles:

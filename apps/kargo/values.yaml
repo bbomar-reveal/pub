@@ -26,3 +26,14 @@ kargo:
         selfSignedCert: false
     secret:
       name: kargo-api-secrets
+    oidc:
+      enabled: true
+      issuerURL: https://dex.sharedservices.bob.geocities.com:8448
+      clientID: kargo
+      cliClientID: kargo
+      dex:
+        enabled: false
+      admins:
+        claims:
+          email:
+            - bob@local
